@@ -2,12 +2,17 @@
 """Growth Mindset Minispiel2
 
 Textbasiertes Quiz zum Üben von Growth Mindset Reaktionen.
+Diese Version kann auch über einen Browser gespielt werden.
 """
 
 from __future__ import annotations
 
+import http.server
 import os
+import socketserver
 import sys
+import webbrowser
+from pathlib import Path
 from typing import TypedDict, List
 
 
@@ -82,6 +87,10 @@ ROUNDS: List[Round] = [
 ]
 
 
+class ReusableTCPServer(socketserver.TCPServer):
+    allow_reuse_address = True
+
+
 def clear_console() -> None:
     command = "cls" if os.name == "nt" else "clear"
     os.system(command)
@@ -144,7 +153,32 @@ def play_round(round_index: int, game_round: Round) -> bool:
     return is_correct
 
 
-def main() -> int:
+def run_browser() -> int:
+    web_dir = Path(__file__).parent
+    os.chdir(web_dir)
+
+    port = 8000
+    handler = http.server.SimpleHTTPRequestHandler
+    for candidate in range(port, port + 10):
+        try:
+            with ReusableTCPServer(("", candidate), handler) as httpd:
+                url = f"http://localhost:{candidate}/"
+                print(f"Starte Webversion unter {url}")
+                print("Öffne den Link im Browser oder drücke Strg+C zum Beenden.")
+                webbrowser.open(url)
+                try:
+                    httpd.serve_forever()
+                except KeyboardInterrupt:
+                    print("\nWebserver wird beendet.")
+                return 0
+        except OSError:
+            continue
+
+    print("Kein freier Port gefunden. Bitte prüfen Sie laufende Server.")
+    return 1
+
+
+def main_console() -> int:
     while True:
         show_intro()
         score = 0
@@ -161,6 +195,17 @@ def main() -> int:
         if retry not in {"j", "ja", "y", "yes"}:
             print("\nDanke fürs Spielen! Weiterhin viel Erfolg beim Wachsen.")
             return 0
+
+
+def main() -> int:
+    if len(sys.argv) > 1:
+        argument = sys.argv[1].lower()
+        if argument in {"cli", "--cli", "console"}:
+            return main_console()
+        if argument in {"web", "--web", "browser"}:
+            return run_browser()
+
+    return run_browser()
 
 
 if __name__ == "__main__":

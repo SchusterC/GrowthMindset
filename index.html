@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Growth Mindset Minispiel</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Arial, sans-serif;
+      background: #f3f5f9;
+      color: #1f2937;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 100%);
+    }
+
+    main {
+      width: min(720px, 100%);
+      background: white;
+      border-radius: 18px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
+      padding: 28px 32px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.8rem, 2.4vw, 2.6rem);
+    }
+
+    p {
+      margin: 0 0 18px;
+      line-height: 1.7;
+    }
+
+    .button-row {
+      display: grid;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    button {
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 150ms ease, background-color 150ms ease;
+      background: #4338ca;
+      color: white;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      background: #3730a3;
+    }
+
+    button.secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .choices {
+      display: grid;
+      gap: 12px;
+    }
+
+    .choice {
+      border: 1px solid #d1d5db;
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 16px;
+      cursor: pointer;
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .choice:hover {
+      border-color: #4338ca;
+      background: #eef2ff;
+    }
+
+    .choice.correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+    }
+
+    .choice.wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+    }
+
+    .insight {
+      margin-top: 16px;
+      padding: 18px;
+      border-radius: 14px;
+      background: #eef2ff;
+      color: #1f2937;
+      border: 1px solid #c7d2fe;
+    }
+
+    .status {
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .page-title {
+      margin-bottom: 8px;
+      font-size: 1.15rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Growth Mindset Minispiel</h1>
+    <div id="app"></div>
+  </main>
+  <script>
+    const rounds = [
+      {
+        situation: "Dein erster Lösungsweg funktioniert nicht.",
+        choices: [
+          "Dann bin ich wohl nicht gut darin.",
+          "Ich probiere eine andere Strategie und prüfe, wo es hakt.",
+          "Ich warte, bis jemand die Aufgabe für mich löst."
+        ],
+        correct: 1,
+        insight: "Neue Strategien machen aus einem Fehler einen nächsten Versuch."
+      },
+      {
+        situation: "Eine Mitschülerin oder ein Mitschüler löst die Aufgabe schneller als du.",
+        choices: [
+          "Andere können das eben, ich nicht.",
+          "Ich frage nach, welcher Lösungsweg genutzt wurde.",
+          "Dann lohnt sich mein eigener Versuch nicht mehr."
+        ],
+        correct: 1,
+        insight: "Andere können Vorbilder und Lernquellen sein – kein Beweis gegen die eigene Fähigkeit."
+      },
+      {
+        situation: "Du bekommst eine kritische Rückmeldung.",
+        choices: [
+          "Ich höre genau hin und wähle einen Punkt zum Verbessern.",
+          "Die Rückmeldung beweist, dass ich ungeeignet bin.",
+          "Ich ignoriere sie lieber."
+        ],
+        correct: 0,
+        insight: "Konkretes Feedback zeigt dir einen möglichen nächsten Lernschritt."
+      },
+      {
+        situation: "Vor dir liegt eine besonders schwierige Aufgabe.",
+        choices: [
+          "Ich teile sie in kleine Schritte und beginne mit dem ersten.",
+          "Wenn es schwer ist, fehlt mir das Talent.",
+          "Ich wähle lieber nur Aufgaben, die ich sicher kann."
+        ],
+        correct: 0,
+        insight: "Herausforderungen sind Trainingsgelegenheiten. Kleine Schritte machen sie bearbeitbar."
+      },
+      {
+        situation: "Du denkst: 'Ich kann das nicht.'",
+        choices: [
+          "Das stimmt vermutlich für immer.",
+          "Andere sollen es einfach übernehmen.",
+          "Ich kann das noch nicht – was brauche ich als Nächstes?"
+        ],
+        correct: 2,
+        insight: "Das Wort 'noch' öffnet den Blick für Entwicklung und Unterstützung."
+      },
+      {
+        situation: "Du hast dich angestrengt, aber bisher kaum Fortschritt gemacht.",
+        choices: [
+          "Ich mache einfach immer wieder genau dasselbe.",
+          "Ich ändere meine Strategie und hole mir gezielt Unterstützung.",
+          "Anstrengung bringt offenbar nie etwas."
+        ],
+        correct: 1,
+        insight: "Growth Mindset bedeutet nicht nur mehr Mühe, sondern auch bessere Strategien und passende Hilfe."
+      }
+    ];
+
+    const app = document.getElementById("app");
+    let currentRound = 0;
+    let score = 0;
+
+    function renderIntro() {
+      app.innerHTML = `
+        <div>
+          <p class="page-title">Lerne, welche Reaktionen ein Growth Mindset fördern.</p>
+          <p>Du bekommst sechs Situationen. Wähle jeweils die passende Antwort.</p>
+          <div class="button-row">
+            <button id="startButton">Spiel starten</button>
+          </div>
+        </div>
+      `;
+      document.getElementById("startButton").onclick = startGame;
+    }
+
+    function renderRound() {
+      const round = rounds[currentRound];
+      app.innerHTML = `
+        <div>
+          <div class="status">Runde ${currentRound + 1} von ${rounds.length}</div>
+          <p class="page-title">${round.situation}</p>
+          <div class="choices" id="choices"></div>
+        </div>
+      `;
+
+      const choicesEl = document.getElementById("choices");
+      round.choices.forEach((choice, index) => {
+        const button = document.createElement("button");
+        button.className = "choice";
+        button.textContent = choice;
+        button.onclick = () => selectAnswer(index);
+        choicesEl.appendChild(button);
+      });
+    }
+
+    function selectAnswer(index) {
+      const round = rounds[currentRound];
+      const isCorrect = index === round.correct;
+      if (isCorrect) {
+        score += 1;
+      }
+      renderFeedback(isCorrect, round.insight, round.correct);
+    }
+
+    function renderFeedback(isCorrect, insight, correctIndex) {
+      const resultText = isCorrect ? "✅ Wachstumsschritt!" : "❌ Noch nicht.";
+      const answerExplanation = isCorrect
+        ? "Deine Wahl passt gut zum Growth Mindset."
+        : `Die beste Antwort war: ${rounds[currentRound].choices[correctIndex]}`;
+
+      app.innerHTML = `
+        <div>
+          <div class="status">${resultText}</div>
+          <p>${answerExplanation}</p>
+          <div class="insight">${insight}</div>
+          <div class="button-row">
+            <button id="nextButton">Weiter</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("nextButton").onclick = () => {
+        currentRound += 1;
+        if (currentRound < rounds.length) {
+          renderRound();
+        } else {
+          renderResult();
+        }
+      };
+    }
+
+    function renderResult() {
+      let message = "Das ist ein guter Start. Denke daran: Fehler sind Lernchancen.";
+      if (score === rounds.length) {
+        message = "Fantastisch! Deine Pflanze ist kräftig gewachsen.";
+      } else if (score >= rounds.length - 1) {
+        message = "Super! Du bist auf dem richtigen Weg und hast fast alle richtigen Antworten gewählt.";
+      } else if (score >= Math.floor(rounds.length / 2)) {
+        message = "Gut gemacht. Du hast bereits ein Wachstumsmindset gezeigt, und es gibt noch mehr zu lernen.";
+      }
+
+      app.innerHTML = `
+        <div>
+          <p class="page-title">Ergebnis</p>
+          <p>Du hast ${score} von ${rounds.length} Growth-Mindset-Antworten erkannt.</p>
+          <div class="insight">${message}</div>
+          <div class="insight">Mein Motto: Ich kann es noch nicht – aber ich kann den nächsten Schritt gehen.</div>
+          <div class="button-row">
+            <button id="restartButton">Noch einmal spielen</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("restartButton").onclick = startGame;
+    }
+
+    function startGame() {
+      currentRound = 0;
+      score = 0;
+      renderRound();
+    }
+
+    renderIntro();
+  </script>
+</body>
+</html>
