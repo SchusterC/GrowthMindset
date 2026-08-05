@@ -78,36 +78,38 @@
     }
 
     .choice {
-      border: 1px solid #d1d5db;
-      background: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: #1f2937;
+      color: #f8fafc;
       border-radius: 14px;
       padding: 16px;
       cursor: pointer;
-      transition: border-color 150ms ease, background-color 150ms ease;
+      transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
     }
 
     .choice:hover {
-      border-color: #4338ca;
-      background: #eef2ff;
+      border-color: #6366f1;
+      background: #273449;
+      transform: translateY(-1px);
     }
 
     .choice.correct {
       border-color: #16a34a;
-      background: #dcfce7;
+      background: #164e2a;
     }
 
     .choice.wrong {
       border-color: #dc2626;
-      background: #fee2e2;
+      background: #4b1111;
     }
 
     .insight {
       margin-top: 16px;
       padding: 18px;
       border-radius: 14px;
-      background: #eef2ff;
-      color: #1f2937;
-      border: 1px solid #c7d2fe;
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid rgba(99, 102, 241, 0.24);
     }
 
     .status {
