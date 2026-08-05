@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Growth Mindset Minispiel
+"""Growth Mindset Minispiel2
 
 Textbasiertes Quiz zum Üben von Growth Mindset Reaktionen.
 """
